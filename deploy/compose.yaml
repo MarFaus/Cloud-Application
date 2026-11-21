@@ -1,0 +1,74 @@
+name: cloudapp-lr38
+
+# Cloud Application 0.8: app + PostgreSQL + Notification Service + одноразовая миграция.
+# Наружу публикуется только app; db и notification доступны лишь во внутренней сети Compose.
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: cloud_application
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - /etc/cloud-application-container/db/postgres_password:/run/secrets/db_password:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cloud_application"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  notification:
+    image: cloud-notification:0.8
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/status', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    image: cloud-application:0.8
+    command: ["alembic", "upgrade", "head"]
+    env_file: /etc/cloud-application/cloud-application.env
+    environment: &app_env
+      APP_VERSION: "0.8"
+      APP_HOST: 0.0.0.0
+      APP_PORT: "8000"
+      HTTPS_ENABLED: "false"
+      DB_HOST: db
+      DB_PORT: "5432"
+      NOTIFICATION_SERVICE_URL: http://notification:9000
+    volumes:
+      - /etc/cloud-application-container/secrets:/app/secrets:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    image: cloud-application:0.8
+    env_file: /etc/cloud-application/cloud-application.env
+    environment: *app_env
+    volumes:
+      - /etc/cloud-application-container/secrets:/app/secrets:ro
+    ports:
+      - "127.0.0.1:8080:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      notification:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/status', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  db-data:

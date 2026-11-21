@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     app_name: str = "Cloud Application"
-    app_version: str = "0.7"
+    app_version: str = "0.8"
     app_description: str = (
         "Учебное серверное приложение для изучения "
         "разработки программного обеспечения облачных систем."
@@ -23,7 +23,17 @@ class Settings(BaseSettings):
     ssl_certfile: str | None = None
     ssl_keyfile: str | None = None
 
+    # База данных: если задан DB_HOST — PostgreSQL (пароль из secrets/lab_db_password),
+    # иначе SQLite по DATABASE_URL.
     database_url: str = "sqlite:///./storage/cloud_app.db"
+    db_host: str | None = None
+    db_port: int = 5432
+    db_name: str = "cloud_application"
+    db_user: str = "postgres"
+
+    # Notification Service (внутренний сервис Compose)
+    notification_service_url: str | None = None
+    notification_timeout_seconds: float = 2.0
     storage_path: str = "storage/objects"
     max_upload_size: int = 5 * 1024 * 1024  # 5 МБ
 
@@ -39,6 +49,20 @@ class Settings(BaseSettings):
         extra="ignore",
         secrets_dir="secrets",
     )
+
+    @property
+    def sqlalchemy_url(self) -> str:
+        if not self.db_host:
+            return self.database_url
+        from sqlalchemy.engine import URL
+        return URL.create(
+            "postgresql+psycopg2",
+            username=self.db_user,
+            password=(self.lab_db_password or "").strip(),
+            host=self.db_host,
+            port=self.db_port,
+            database=self.db_name,
+        ).render_as_string(hide_password=False)
 
 
 settings = Settings()

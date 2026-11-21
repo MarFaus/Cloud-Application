@@ -6,7 +6,7 @@ from app.data.database import Base
 from app.data.models import StoredObject
 
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.database_url)
+config.set_main_option("sqlalchemy.url", settings.sqlalchemy_url)
 
 if config.config_file_name:
     fileConfig(config.config_file_name)

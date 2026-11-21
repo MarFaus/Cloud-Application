@@ -28,6 +28,6 @@ USER appuser
 EXPOSE 8000
 
 LABEL org.opencontainers.image.title="Cloud Application"
-LABEL org.opencontainers.image.version="0.7"
+LABEL org.opencontainers.image.version="0.8"
 
 CMD ["python", "run.py"]
