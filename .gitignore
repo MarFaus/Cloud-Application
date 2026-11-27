@@ -12,3 +12,8 @@ storage/
 Thumbs.db
 secrets/
 
+
+# LR41: резервные копии БД
+backups/
+*.dump
+*.dump.sha256
