@@ -17,3 +17,16 @@ secrets/
 backups/
 *.dump
 *.dump.sha256
+
+# LR42: закрытые ключи и материалы CA
+*.key
+*.csr
+*.srl
+*.p12
+*.pfx
+*.pem
+
+pki/
+tls/
+
+*.lr42.bak
