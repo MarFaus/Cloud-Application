@@ -30,3 +30,7 @@ pki/
 tls/
 
 *.lr42.bak
+
+# LR43: параметры конкретного стенда и резервные копии
+network-policy-lr43.env
+*.lr43.bak
