@@ -91,3 +91,17 @@ def test_tc007_missing_file_https(client):
     assert response.status_code == 422
     assert any(e["loc"] == ["body", "file"] for e in response.json()["detail"])
     assert len(client.get("/objects").json()) == before
+
+
+# --- ЛР 51, СРСП № 35: SEC-07 (только изолированное окружение) --------------------------
+
+@pytest.mark.xfail(strict=True, reason="DEF-003: в 0.8 Objects API не требует аутентификации")
+def test_sec07_delete_requires_auth_local(local_client):
+    created = local_client.post("/objects", files={"file": ("sec07.txt", b"LR51 SEC-07\n", "text/plain")})
+    assert created.status_code == 201
+    object_id = created.json()["id"]
+    try:
+        response = local_client.delete(f"/objects/{object_id}")   # без заголовка Authorization
+        assert response.status_code == 401
+    finally:
+        local_client.delete(f"/objects/{object_id}")              # уборка, если тест упал раньше

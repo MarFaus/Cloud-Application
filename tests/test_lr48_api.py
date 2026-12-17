@@ -78,5 +78,9 @@ def test_tc003_openapi(client):
 
 def test_tc008_unauthenticated(client):
     response = client.get("/auth/me")
+    body = response.json()
+    # ЛР 51: при отказе в ответе не должно быть сведений профиля
+    protected = {"id", "username", "email", "roles", "permissions", "is_active"}
+    assert not protected & set(body if isinstance(body, dict) else {})
     assert response.status_code == 401
-    assert "detail" in response.json()
+    assert "detail" in body
