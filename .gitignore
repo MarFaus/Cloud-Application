@@ -39,3 +39,7 @@ network-policy-lr43.env
 *.sha256.tmp
 SHA256SUMS
 lr45_*/
+
+# LR48: окружение и кэш тестов
+.venv-test/
+.pytest_cache/
