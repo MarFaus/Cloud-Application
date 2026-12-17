@@ -32,8 +32,17 @@ docker compose exec -T db pg_restore \
 --list < "$TEMP_FILE" > /dev/null
 # Сохранение проверенной копии
 mv "$TEMP_FILE" "$BACKUP_FILE"
-# Формирование контрольной суммы
-sha256sum "$BACKUP_FILE" \
-> "${BACKUP_FILE}.sha256"
+# Формирование контрольной суммы (ЛР 45): относительное имя архива,
+# чтобы комплект можно было проверить после переноса в другой каталог
+(
+cd "$BACKUP_DIR"
+ARCHIVE_NAME=$(basename "$BACKUP_FILE")
+sha256sum "$ARCHIVE_NAME" \
+> "${ARCHIVE_NAME}.sha256.tmp"
+mv -- \
+"${ARCHIVE_NAME}.sha256.tmp" \
+"${ARCHIVE_NAME}.sha256"
+)
+test -s "${BACKUP_FILE}.sha256"
 echo "Backup completed successfully"
 echo "File: $BACKUP_FILE"
