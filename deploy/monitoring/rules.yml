@@ -1,0 +1,11 @@
+groups:
+  - name: cloudapp
+    rules:
+      - alert: LabApiUnavailable
+        expr: lab_api_probe_success == 0
+        for: 30s
+        labels: {severity: warning}
+      - alert: LabScrapeUnavailable
+        expr: up{job=~"system|application"} == 0
+        for: 30s
+        labels: {severity: warning}

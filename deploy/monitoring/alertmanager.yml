@@ -1,0 +1,11 @@
+route:
+  receiver: lab
+  group_by: ['alertname']
+  group_wait: 5s
+  group_interval: 15s
+  repeat_interval: 5m
+receivers:
+  - name: lab
+    webhook_configs:
+      - url: http://127.0.0.1:9199/notify
+        send_resolved: true
