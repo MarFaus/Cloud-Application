@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     app_name: str = "Cloud Application"
-    app_version: str = "0.8"
+    app_version: str = "0.8.1"
     app_description: str = (
         "Учебное серверное приложение для изучения "
         "разработки программного обеспечения облачных систем."

@@ -27,6 +27,12 @@ def status():
     }
 
 
+@router.get("/health", summary="Проверка, что процесс отвечает")
+def health():
+    """Liveness без обращения к БД: отличает остановленный процесс от недоступной зависимости."""
+    return {"status": "ok", "version": settings.app_version}
+
+
 @router.get("/status/dependencies", summary="Проверка зависимостей: БД и Notification Service")
 def dependencies():
     result = {}
