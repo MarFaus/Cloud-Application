@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from app.config import settings
-from app.routers import system, services
+from app.routers import auth, system, services
 from app.routers.objects import router as objects_router
 from app.data.database import engine, Base
 
@@ -30,3 +30,4 @@ def root():
 app.include_router(system.router)
 app.include_router(services.router)
 app.include_router(objects_router)
+app.include_router(auth.router)
